@@ -11,6 +11,7 @@ class Invoices extends Model
 
     protected $fillable = [
         'payment_id',
+        'payment_status',
         'billing_type',
         'value',
         'due_date',

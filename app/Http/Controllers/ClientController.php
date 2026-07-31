@@ -29,8 +29,8 @@ class ClientController extends Controller
             }
 
             return response()->json([
-                'data' => $invoice,
                 'success' => true,
+                'data' => $invoice
             ], 200);
         } catch (Exception $e) {
             return "Erro: " . $e->getMessage();

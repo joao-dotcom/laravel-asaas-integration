@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Clients;
 use App\Models\Invoices;
+use App\Repositories\ClientsRepository;
+use App\Repositories\InvoicesRepository;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 
@@ -11,37 +13,20 @@ class AsaasService
 {
     protected $api_url;
     protected $api_token;
+    protected $invoices_repository;
+    protected $clients_repository;
 
     public function __construct()
     {
         $this->api_url = config('asaas.api.url');
         $this->api_token = config('asaas.api.token');
-    }
-
-    public function getClient()
-    {
-        $user_id = auth('api')->user()->id;
-
-        $client = Clients::where('id', $user_id)->first();
-
-        return $client;
-    }
-
-    public function storeInvoiceDB($request, $dueDate)
-    {
-        Invoices::create([
-            'payment_id' => $request['payment_id'],
-            'billing_type' => $request['billingType'],
-            'value' => $request['value'],
-            'due_date' => $dueDate,
-            'description' => $request['description'],
-            'external_reference' => $request['external_reference']
-        ]);
+        $this->invoices_repository = new InvoicesRepository();
+        $this->clients_repository = new ClientsRepository();
     }
 
     public function storeCustomer()
     {
-        $client = $this->getClient();
+        $client = $this->clients_repository->getClient();
 
         $request['cpfCnpj'] = $client->cpfCnpj ?? null;
         $request['name'] = $client->name ?? null;
@@ -69,7 +54,7 @@ class AsaasService
 
     public function storeInvoice($request)
     {
-        $client = $this->getClient();
+        $client = $this->clients_repository->getClient();
 
         if ($client) {
             if (empty($client->customer_id)) {
@@ -78,6 +63,7 @@ class AsaasService
 
             $dueDate = Carbon::now()->addMonth()->format('Y-m-d');
 
+            $request['payment_status'] = false;
             $request['external_reference'] = "BOLETO SISTEMA";
             $request['dueDate'] = $dueDate;
             $request['billingType'] = "BOLETO";
@@ -93,16 +79,19 @@ class AsaasService
 
             $request['payment_id'] = $response['id'];
 
-            $this->storeInvoiceDB($request, $dueDate);
+            $request['billing_type'] = "BOLETO";
+            $request['due_date'] = $dueDate;
 
-            return $response;
+            $this->invoices_repository->storeInvoiceDB($request);
+
+            return $response->json();
         }
         return false;
     }
 
     public function clientInvoices()
     {
-        $client = $this->getClient();
+        $client = $this->clients_repository->getClient();
 
         if ($client) {
             if (empty($client->customer_id)) {
