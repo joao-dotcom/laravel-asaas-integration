@@ -6,12 +6,12 @@ use App\Models\Clients;
 
 class ClientsRepository
 {
-    public function getClient(): ?Clients
+    public static function getClient(): ?Clients
     {
         return Clients::where('id', auth('api')->user()->id)->first();
     }
 
-    public function clientUpdateCustomer(): Clients
+    public static function clientUpdateCustomer(): ?Clients
     {
         return Clients::where('id', auth('api')->user()->id)->first();
     }
