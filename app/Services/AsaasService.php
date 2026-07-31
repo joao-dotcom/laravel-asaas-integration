@@ -13,20 +13,16 @@ class AsaasService
 {
     protected $api_url;
     protected $api_token;
-    protected $invoices_repository;
-    protected $clients_repository;
 
     public function __construct()
     {
         $this->api_url = config('asaas.api.url');
         $this->api_token = config('asaas.api.token');
-        $this->invoices_repository = new InvoicesRepository();
-        $this->clients_repository = new ClientsRepository();
     }
 
     public function storeCustomer()
     {
-        $client = $this->clients_repository->getClient();
+        $client = ClientsRepository::getClient();
 
         $request['cpfCnpj'] = $client->cpfCnpj ?? null;
         $request['name'] = $client->name ?? null;
@@ -54,7 +50,7 @@ class AsaasService
 
     public function storeInvoice($request)
     {
-        $client = $this->clients_repository->getClient();
+        $client = ClientsRepository::getClient();
 
         if ($client) {
             if (empty($client->customer_id)) {
@@ -82,7 +78,7 @@ class AsaasService
             $request['billing_type'] = "BOLETO";
             $request['due_date'] = $dueDate;
 
-            $this->invoices_repository->storeInvoiceDB($request);
+            InvoicesRepository::storeInvoiceDB($request);
 
             return $response->json();
         }
@@ -91,7 +87,7 @@ class AsaasService
 
     public function clientInvoices()
     {
-        $client = $this->clients_repository->getClient();
+        $client = ClientsRepository::getClient();
 
         if ($client) {
             if (empty($client->customer_id)) {
