@@ -10,7 +10,7 @@ class AuthService
 {
     public function checkEmail($request)
     {
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request['email'])->first();
 
         if (!$user) {
             return false;
@@ -21,9 +21,9 @@ class AuthService
 
     public function checkPassword($request)
     {
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request['email'])->first();
 
-        if (!Hash::check($request->password, $user->password)) {
+        if (!Hash::check($request['password'], $user['password'])) {
             return false;
         }
 
@@ -32,7 +32,7 @@ class AuthService
 
     public function getUser($request)
     {
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request['email'])->first();
 
         return $user;
     }

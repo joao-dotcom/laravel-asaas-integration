@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LoginRequest;
 use App\Http\Requests\StoreUserRequest;
 use Illuminate\Http\Request;
 use App\Services\AuthService;
@@ -20,12 +21,12 @@ class AuthController extends Controller
         $this->messageService = new MessageService();
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
         try {
-            $credentials = $request->only('email', 'password');
+            $credentials = $request->validated();
 
-            $emailCheck = $this->authService->checkEmail($request);
+            $emailCheck = $this->authService->checkEmail($credentials);
 
             if (!$emailCheck) {
                 return response()->json([
@@ -33,7 +34,7 @@ class AuthController extends Controller
                 ], 401);
             }
 
-            $passowordCheck = $this->authService->checkPassword($request);
+            $passowordCheck = $this->authService->checkPassword($credentials);
 
             if (!$passowordCheck) {
                 return response()->json([
